@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Dutch Railway Stops</title>
+        <link rel="stylesheet" href="style.css">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <header id ="header">
+            <div id ="title-block">
+                <p id="title-block-text-1">DUTCH RAILWAY STOPS</p>
+                <p id="title-block-text-2">You are on </p>
+                <p id="title-block-text-3">Server 0</p>
+            </div>
+            <div id="servers">
+                <p id ="servers-text-1">Servers:</p>
+                <button id="servers-btn-server0" value="server0">Server 0</button>
+                <button id="servers-btn-server1" value="server1">Server 1</button>
+                <button id="servers-btn-server2" value="server2">Server 2</button>
+            </div>
+        </header>
+
+        <section id="toolbar">
+            <div id ="controls">
+                <input id="controls-input-search" type="number" placeholder="Search Bar (e.g. 123456789)"></input>
+                <button id="controls-btn-search">Search</button>
+                <select id="controls-select-isolation">
+                    <option value="read-committed">Read Committed</option>
+                    <option value="read-uncommitted">Read Uncommitted</option>
+                    <option value="repeatable-read">Repeatable Read</option>
+                    <option value="serializable">Serializable</option>
+                </select>
+                <input id="controls-input-delay" type="number" placeholder="Delay Time (e.g. 0)"></input>
+            </div>
+            <div id ="actions">
+                <button id="actions-btn-add">Add row</button>
+                <button id="actions-btn-edit">Edit row</button>
+                <button id="actions-btn-delete">Delete row</button>
+            </div>
+        </section>
+        <main id="content">
+            <div id="table-wrap">
+                <table id="table">
+                    <thead>
+                        <th>RDT-ID</th>
+                        <th>Date</th>
+                        <th>Arrival Delay</th>
+                        <th>Train Number</th>
+                        <th>Station Name</th>
+                    </thead>
+                    <tbody id="rows">
+
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <section id="crud-card" class="is-hidden">
+            <input id="crud-card-id" type="number" placeholder="ID (e.g. 123456789)"></input>
+            <input id="crud-card-train-number" type="number" placeholder="Train Number (e.g. 123456789)"></input>
+            <input id="crud-card-station-name" type="text" placeholder="Station Name (e.g. Amsterdam)"></input>
+            <input id="crud-card-arrival-delay" type="number" placeholder="Arrival Delay (e.g. 3)"></input>
+            <input id="crud-card-arrival-date" type="date"></input>
+            <div id="form-actions">
+                <button id="form-actions-btn-cancel">Cancel</button>
+                <button id="form-actions-btn-save">Save</button>
+            </div>
+        </section>
+    </body>
+    <script src="js/script.js"></script>
+</html>
