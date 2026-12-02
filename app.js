@@ -9,21 +9,30 @@ let pool0 = mysql.createPool({
     user: "mco2",
     password:"admin",
     database: "mco2",
-    dateStrings: true
+    dateStrings: true,
+    ssl: {
+        rejectUnauthorized: false
+    }
 });
 let pool1 = mysql.createPool({
     host: '10.20.200.104',
     user: "mco2",
     password:"admin",
     database: "mco2",
-    dateStrings: true
+    dateStrings: true,
+    ssl: {
+        rejectUnauthorized: false
+    }
 });
 let pool2 = mysql.createPool({
     host: '10.20.200.105',
     user: "mco2",
     password:"admin",
     database: "mco2",
-    dateStrings: true
+    dateStrings: true,
+    ssl: {
+        rejectUnauthorized: false
+    }
 });
 
 app.use(express.static('public'));
