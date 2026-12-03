@@ -85,7 +85,7 @@ app.get('/rows', async (req, res) => {
         }
         await con.query("SET TRANSACTION ISOLATION LEVEL " + isoLvl);
         await con.beginTransaction();
-        const [rows] = await con.query("SELECT * FROM dutch_railway WHERE is_deleted = 0 LIMIT 100");
+        const [rows] = await con.query("SELECT * FROM dutch_railway LIMIT 100");
 
         await con.commit();
         con.release();
@@ -147,7 +147,7 @@ app.get('/search', async (req, res) => {
         }
         await con.query("SET TRANSACTION ISOLATION LEVEL " + isoLvl);
         await con.beginTransaction();
-        const [rows] = await con.query("SELECT * FROM dutch_railway WHERE stop_rdt_id = ? AND is_deleted = 0", [searchInput]);
+        const [rows] = await con.query("SELECT * FROM dutch_railway WHERE stop_rdt_id = ?", [searchInput]);
         await con.query("DO SLEEP(?)", [delay]);
         await con.commit();
         con.release();
@@ -304,11 +304,11 @@ app.get('/editrows', async (req, res) => {
         await con.beginTransaction();
 
         const [oldRows] = await con.query(
-            "SELECT service_date, stop_arrival_delay, service_train_number, stop_station_name, is_deleted FROM dutch_railway WHERE stop_rdt_id = ? FOR UPDATE",
+            "SELECT service_date, stop_arrival_delay, service_train_number, stop_station_name FROM dutch_railway WHERE stop_rdt_id = ? FOR UPDATE",
             [fromId]
         );
         const old = oldRows[0];
-        if (!old || old.is_deleted === 1) throw new Error("Row not found");
+        if (!old) throw new Error("Row not found");
 
         const [timeRows] = await con.query("SELECT NOW(3) AS now");
         const now = timeRows[0].now;
@@ -355,13 +355,10 @@ app.get('/editrows', async (req, res) => {
             const oldFrag = pickFragment(old.service_date);
             const newFrag = pickFragment(toArrivalDate);
             if (originNode === 0) {
-                await writeLog(con, originNode, oldFrag, "soft_delete", fromId, { ts: now }, now);
+                await writeLog(con, originNode, oldFrag, "delete", fromId, { ts: now }, now);
                 await writeLog(con, originNode, newFrag, "move_in", fromId, fullRow, now);
             } else {
-                await con.query(
-                    "UPDATE dutch_railway SET is_deleted = 1, deleted_at = ?, date_updated_at = ? WHERE stop_rdt_id = ?",
-                    [now, now, fromId]
-                );
+                await con.query("DELETE FROM dutch_railway WHERE stop_rdt_id = ?", [fromId]);
                 await writeLog(con, originNode, newFrag, "move_in", fromId, fullRow, now);
             }
         }
@@ -427,17 +424,17 @@ app.get('/deleterows', async (req, res) => {
         await con.query("SET TRANSACTION ISOLATION LEVEL " + isoLvl);
         await con.beginTransaction();
 
-        const [oldRows] = await con.query("SELECT service_date, is_deleted FROM dutch_railway WHERE stop_rdt_id = ? FOR UPDATE", [id]);
+        const [oldRows] = await con.query("SELECT service_date FROM dutch_railway WHERE stop_rdt_id = ? FOR UPDATE", [id]);
         const old = oldRows[0];
-        if (!old || old.is_deleted === 1) throw new Error("Row not found");
+        if (!old) throw new Error("Row not found");
 
         const [timeRows] = await con.query("SELECT NOW(3) AS now");
         const now = timeRows[0].now;
 
-        const [rows] = await con.query("UPDATE dutch_railway SET is_deleted = 1, deleted_at = ?, date_updated_at = ? WHERE stop_rdt_id = ?", [now, now, id]);
+        const [rows] = await con.query("DELETE FROM dutch_railway WHERE stop_rdt_id = ?", [id]);
 
         for (const t of getTargets(originNode, { service_date: old.service_date })) {
-            await writeLog(con, originNode, t, "soft_delete", id, { ts: now }, now);
+            await writeLog(con, originNode, t, "delete", id, { ts: now }, now);
         }
         await con.query("DO SLEEP(?)", [delay]);
         await con.commit();

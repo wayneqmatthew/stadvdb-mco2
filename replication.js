@@ -56,11 +56,6 @@ async function applyEntry(con, entry) {
                 [payload.stop_station_name, ts, entry.row_id, ts]
             );
         }
-    } else if (entry.op_type === "soft_delete") {
-        await con.query(
-            "UPDATE dutch_railway SET is_deleted = 1, deleted_at = ?, date_updated_at = ? WHERE stop_rdt_id = ? AND (deleted_at IS NULL OR deleted_at < ?)",
-            [payload.ts, payload.ts, entry.row_id, payload.ts]
-        );
     } else if (entry.op_type === "insert") {
         try {
             await con.query(
@@ -87,6 +82,10 @@ async function applyEntry(con, entry) {
                 if (err.code !== "ER_DUP_ENTRY") throw err;
             }
         }
+    } else if (entry.op_type === "delete") {
+        await con.query("DELETE FROM dutch_railway WHERE stop_rdt_id = ?", [entry.row_id]);
+    } else {
+        throw new Error(`unknown op_type: ${entry.op_type}`);
     }
 }
 
