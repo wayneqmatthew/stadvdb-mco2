@@ -122,7 +122,7 @@ async function sendPending(pools, originNode) {
                 if (tCon) await tCon.rollback().catch(() => {});
                 if (TEMPORARY_ERRORS.has(err.code) || err.fatal) {
                     blocked.add(entry.target_node);
-                    console.error(`replication: origin ${originNode} -> target ${entry.target_node} temporarily failed on log ${entry.log_id}: ${err.message}`);
+                    console.error(`replication: log ${entry.log_id} marked failed:`, {code: err.code, errno: err.errno, sqlState: err.sqlState, sqlMessage: err.sqlMessage, message: err.message });
                 } else {
                     console.error(`replication: log ${entry.log_id} marked failed: ${err.message}`);
                     await originCon.query("UPDATE replication_log SET status = 'failed' WHERE log_id = ?", [entry.log_id]);

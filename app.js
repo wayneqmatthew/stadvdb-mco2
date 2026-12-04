@@ -7,39 +7,6 @@ const { getTargets, writeLog, pickFragment, applyEntry, sendPending } = require(
 const app = express();
 const port = 80;
 
-// Moved to db.js:
-// let pool0 = mysql.createPool({
-//     host: '10.20.200.103',
-//     user: "mco2",
-//     password: "admin",
-//     database: "mco2",
-//     dateStrings: true,
-//     ssl: {
-//         rejectUnauthorized: false
-//     }
-// });
-// let pool1 = mysql.createPool({
-//     host: '10.20.200.104',
-//     user: "mco2",
-//     password: "admin",
-//     database: "mco2",
-//     dateStrings: true,
-//     ssl: {
-//         rejectUnauthorized: false
-//     }
-// });
-// let pool2 = mysql.createPool({
-//     host: '10.20.200.105',
-//     user: "mco2",
-//     password: "admin",
-//     database: "mco2",
-//     dateStrings: true,
-//     ssl: {
-//         rejectUnauthorized: false
-//     }
-// });
-// const pools = [pool0, pool1, pool2];
-
 app.use(express.static('public'));
 
 app.get('/rows', async (req, res) => {
@@ -453,19 +420,6 @@ app.get('/deleterows', async (req, res) => {
 setInterval(() => {
   for (const n of [0, 1, 2]) sendPending(pools, n);
 }, 5000);
-
-async function testConnections() {
-    for (let i = 0; i < pools.length; i++) {
-        try {
-            const [rows] = await pools[i].query('SELECT 1 AS connected');
-            console.log(`Server ${i}: Connected`);
-        } catch (error) {
-            console.error(`Server ${i}: Connection failed -`, error.message);
-        }
-    }
-}
-
-testConnections();
 
 app.listen(port, () => {
     console.log(`Example app listening on port ${port}`)
